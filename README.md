@@ -51,12 +51,12 @@ Un agente que atiende por Telegram las 24 horas y hace lo siguiente:
 
 ## 2. Arquitectura
 
-![Cuadro sinóptico del flujo](capturas/01_arquitectura.png)
+![Cuadro sinóptico del flujo](01_arquitectura.png)
 
-![Canvas: 1. Carga de conocimiento (RAG)](capturas/02_canvas_01.png)
-![Canvas: 2. Agente de turnos y herramientas](capturas/02_canvas_02.png)
-![Canvas: 3. Respuesta y aviso de turno](capturas/02_canvas_03.png)
-![Canvas: 4. Manejo de errores](capturas/02_canvas_04.png)
+![Canvas: 1. Carga de conocimiento (RAG)](02_canvas_01.png)
+![Canvas: 2. Agente de turnos y herramientas](02_canvas_02.png)
+![Canvas: 3. Respuesta y aviso de turno](02_canvas_03.png)
+![Canvas: 4. Manejo de errores](02_canvas_04.png)
 
 ### Fuentes de entrada (tres orígenes distintos)
 1. **Webhook:** Telegram Trigger. Cada mensaje del cliente dispara el flujo del agente.
@@ -138,8 +138,8 @@ El agente toma una **decisión real**: si reserva o no, y con qué datos. Esa de
   3. Documento base actualizado ("Feriados nacionales: cerrado. Días no laborables (puente): abierto en horario normal.") y nueva carga en Supabase.
 - **Prueba:** pedido de turno para el 25/12. El agente usó Es_Feriado e Info_Barberia, respondió que ese día está cerrado por Navidad y ofreció otro día.
 
-![Falla 1: respuesta en Telegram](capturas/10_falla1_telegram.png)
-![Falla 1: ejecución con Es_Feriado e Info_Barberia](capturas/11_falla1_ejecucion.png)
+![Falla 1: respuesta en Telegram](10_falla1_telegram.png)
+![Falla 1: ejecución con Es_Feriado e Info_Barberia](11_falla1_ejecucion.png)
 
 ### Falla 2: falla técnica del agente (modelo, Supabase, Calendar o API sin respuesta)
 - **Riesgo:** el workflow se corta y el cliente queda sin respuesta, sin que nadie se entere.
@@ -150,10 +150,10 @@ El agente toma una **decisión real**: si reserva o no, y con qué datos. Esa de
 - **Prueba:** se forzó un modelo inexistente. El agente salió por Error y se ejecutaron la disculpa, el mail (con el error "The resource you are requesting could not be found") y la fila en Sheets.
 - **Límite:** si se cae Telegram o el túnel de ngrok, el mensaje no llega a n8n, y eso no se puede atajar desde el workflow.
 
-![Falla 2: disculpa al cliente](capturas/12_falla2_telegram.png)
-![Falla 2: ejecución por la salida Error](capturas/13_falla2_ejecucion.png)
-![Falla 2: mail al barbero](capturas/14_falla2_mail.png)
-![Falla 2: registro en Google Sheets](capturas/15_falla2_sheets.png)
+![Falla 2: disculpa al cliente](12_falla2_telegram.png)
+![Falla 2: ejecución por la salida Error](13_falla2_ejecucion.png)
+![Falla 2: mail al barbero](14_falla2_mail.png)
+![Falla 2: registro en Google Sheets](15_falla2_sheets.png)
 
 ### Validaciones preventivas antes de actuar sobre datos reales
 - No crea un turno sin consultar la agenda, y vuelve a consultarla justo antes de crearlo, por si alguien lo tomó en el medio.
@@ -220,19 +220,19 @@ FORMATO:
 
 **Consulta respondida con RAG** (¿Aceptan Mercado Pago?):
 
-![Consulta en Telegram](capturas/04_consulta_telegram.png)
-![Ejecución de la consulta](capturas/05_consulta_ejecucion.png)
+![Consulta en Telegram](04_consulta_telegram.png)
+![Ejecución de la consulta](05_consulta_ejecucion.png)
 
 **Turno agendado de punta a punta** (consulta de feriados y agenda, confirmación, evento en Calendar y mail al barbero):
 
-![Turno: conversación en Telegram](capturas/06_turno_telegram.png)
-![Turno: ejecución](capturas/07_turno_ejecucion.png)
-![Turno: evento en Google Calendar](capturas/08_turno_calendar.png)
-![Turno: mail al barbero](capturas/09_turno_mail.png)
+![Turno: conversación en Telegram](06_turno_telegram.png)
+![Turno: ejecución](07_turno_ejecucion.png)
+![Turno: evento en Google Calendar](08_turno_calendar.png)
+![Turno: mail al barbero](09_turno_mail.png)
 
 **Base vectorial cargada en Supabase:**
 
-![Tabla documents en Supabase](capturas/03_supabase.png)
+![Tabla documents en Supabase](03_supabase.png)
 
 ---
 
@@ -241,5 +241,5 @@ FORMATO:
 ```
 ├── workflow-agente-rag.json   ← workflow exportado de n8n (sin credenciales)
 ├── README.md                  ← este documento
-└── capturas/                  ← arquitectura, canvas y ejecuciones de prueba
+└── 01_… a 15_….png            ← capturas: arquitectura, canvas y ejecuciones de prueba
 ```
