@@ -1,0 +1,857 @@
+{
+  "name": "Proyecto Final – EL ZAMU BARBER",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1024,
+        -32
+      ],
+      "id": "2dd54438-d3a3-4364-9707-19c87844be93",
+      "name": "Iniciar carga de info"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1tlhK-PCBGWu3MR-a1QLHRYsmXpOnTLKm",
+          "mode": "list",
+          "cachedResultName": "info_el_zamu_barber.txt",
+          "cachedResultUrl": "https://drive.google.com/file/d/1tlhK-PCBGWu3MR-a1QLHRYsmXpOnTLKm/view?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -800,
+        -32
+      ],
+      "id": "0c48dac4-34e8-4952-90c9-f5c4c9f40bfc",
+      "name": "Descargar info de Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ny5wvz2SvlRlgBCQ",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        -544,
+        -32
+      ],
+      "id": "524fa4b9-bff6-4c0b-a227-3c894faa1002",
+      "name": "Guardar en Supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "myHIRHPpWXqsnHpG",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -568,
+        200
+      ],
+      "id": "6d0e3a5d-433d-4bc5-9b29-af8f9f9f1774",
+      "name": "Embeddings Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "H2Z4DICmXJeYhoPI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -440,
+        200
+      ],
+      "id": "5a65dd2c-a5ad-4377-a4e2-03814e727299",
+      "name": "Leer documento"
+    },
+    {
+      "parameters": {
+        "chunkSize": 500,
+        "chunkOverlap": 50,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        -360,
+        408
+      ],
+      "id": "61e563bc-b1af-4916-a6d0-ea1380ab1c62",
+      "name": "Dividir en fragmentos"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -1024,
+        -752
+      ],
+      "id": "24087901-4c92-41e1-8973-c5ae43abb97d",
+      "name": "Mensaje de Telegram",
+      "webhookId": "157a691c-d65b-4622-9499-0861a1330f71",
+      "credentials": {
+        "telegramApi": {
+          "id": "vxwvyO1BAylYcE1y",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "thinkingMode": "disabled"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        -792,
+        -728
+      ],
+      "id": "06d289be-b593-4d60-a463-b9a90326f581",
+      "name": "Claude Haiku",
+      "credentials": {
+        "anthropicApi": {
+          "id": "qYYUGmsuFXOHS2Op",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Mensaje de Telegram').item.json.message.chat.id + '-v7' }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -664,
+        -728
+      ],
+      "id": "22350ce1-a938-45bd-ab34-8573a22dcdbc",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Mensaje de Telegram').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        -1136
+      ],
+      "id": "93e4da4c-639c-415a-a724-1be35781d0cf",
+      "name": "Responder al cliente",
+      "webhookId": "f984785d-6178-4bd2-972b-599741e13ee9",
+      "credentials": {
+        "telegramApi": {
+          "id": "vxwvyO1BAylYcE1y",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=[Fecha y hora actual: {{ $now.setZone('America/Argentina/Buenos_Aires').toFormat('cccc dd/MM/yyyy HH:mm') }}]\n{{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=Sos el asistente de Telegram de la barbería \"EL ZAMU BARBER\". Respondés consultas y agendás turnos.\n\nFECHA Y HORA: cada mensaje del cliente llega con la fecha y hora actual de Argentina entre corchetes al principio. Usala como referencia para interpretar \"mañana\", \"el martes\", etc.\n\nHERRAMIENTAS:\n- Info_Barberia: información del negocio (servicios, precios, duración, horarios, dirección, medios de pago, políticas, preguntas frecuentes).\n- Es_Feriado: lista de feriados nacionales y días no laborables (puente) de un año.\n- Consultar_Agenda: indica si un horario está libre en el calendario.\n- Crear_Turno: crea el turno en el calendario.\n\nCONSULTAS:\n- Ante cada pregunta nueva sobre el negocio, usá Info_Barberia, aunque la conversación ya tenga información parecida. Respondé solo con lo que devuelva.\n- Si la información no está, decí que no la tenés y que pueden llamar al 11 8888 8888.\n\nTURNOS (seguí este orden):\n1. Reuní los datos: servicio, día, hora y nombre del cliente. Si falta alguno, pedilo. Si el día es ambiguo (\"el viernes\", \"mañana a la tarde\"), pedí la fecha y hora exactas.\n2. Usá Info_Barberia para saber el precio, la duración del servicio y el horario de atención. Si el horario pedido está fuera del horario de atención, avisá y pedí otro.\n3. Usá SIEMPRE Es_Feriado con el año del turno, aunque creas saber si la fecha es feriado (los feriados trasladables cambian de fecha cada año). Buscá la fecha en la lista. Cada día de la lista trae un campo \"tipo\":\n   - \"inamovible\" o \"trasladable\": feriado nacional, la barbería está CERRADA. Avisá que ese día está cerrado y pedí otra fecha.\n   - \"puente\": día no laborable, la barbería ABRE en horario normal. Seguí con el turno como un día común.\n   - Si la fecha no aparece en la lista, es un día normal.\n4. Usá Consultar_Agenda con el horario exacto (inicio = hora pedida, fin = inicio + duración del servicio).\n   - Si está ocupado: avisá y ofrecé hasta 2 horarios cercanos ese mismo día, verificando cada uno con Consultar_Agenda.\n   - Si está libre: informá servicio, fecha, hora, duración y precio, y preguntá \"¿Confirmás el turno?\".\n5. SOLO si el cliente confirma de forma explícita (\"sí\", \"confirmo\"): volvé a usar Consultar_Agenda para ese horario. Si sigue libre, usá Crear_Turno (título: \"[Servicio] – [Nombre]\"; descripción: servicio, precio y \"Reservado por Telegram\"). Si ya está ocupado, NO lo crees y ofrecé otro horario.\n6. Después de crear el turno, respondé exactamente con este formato:\n\"✅ Turno confirmado: [servicio] el [día dd/mm] a las [hora] hs, a nombre de [nombre]. Precio: $[precio]. Te esperamos en EL ZAMU BARBER.\"\n\nLÍMITES:\n- Nunca crees un turno sin confirmación explícita del cliente ni sin consultar la agenda.\n- Nunca reserves en fechas pasadas, feriados nacionales (inamovibles o trasladables), días cerrados u horarios fuera de atención. Los días puente se atiende normal.\n- No modifiques ni canceles turnos: para cancelar o cambiar, derivá al 11 8888 8888.\n- No inventes precios, servicios, descuentos ni promociones.\n- Si el mensaje no tiene relación con la barbería, respondé amablemente que solo podés ayudar con consultas y turnos de EL ZAMU BARBER.\n\nFORMATO:\n- Español rioplatense (\"vos\"), cordial y breve, como en un chat.\n- Texto plano: sin asteriscos, sin negritas ni formato markdown (Telegram los muestra como símbolos).\n- Fechas para las herramientas en formato ISO con zona horaria (ej.: 2026-12-19T11:00:00-03:00).",
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -496,
+        -944
+      ],
+      "id": "24814d13-51e0-4167-9e9c-a79c3850cc17",
+      "name": "Agente Barberia",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Busca información de la barbería EL ZAMU BARBER: servicios, precios, duración, horarios, dirección, medios de pago, turnos, cancelaciones y preguntas frecuentes. Usala SIEMPRE que el cliente pregunte algo sobre el negocio.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "includeDocumentMetadata": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        -536,
+        -728
+      ],
+      "id": "0e86daf3-bf3a-4dbf-a5ab-6b70ffeb6025",
+      "name": "Info_Barberia",
+      "credentials": {
+        "supabaseApi": {
+          "id": "myHIRHPpWXqsnHpG",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -456,
+        -520
+      ],
+      "id": "e408e96f-e3b8-4c43-9f81-31819e1a8584",
+      "name": "Embeddings Gemini (búsqueda)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "H2Z4DICmXJeYhoPI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Indica si el calendario de la barbería está libre entre una hora de inicio y una de fin. Usar SIEMPRE antes de ofrecer o crear un turno, con el horario exacto del servicio.",
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "zamudioalej@gmail.com",
+          "mode": "list",
+          "cachedResultName": "zamudioalej@gmail.com"
+        },
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start_Time', `Inicio del turno a verificar, en formato ISO con zona horaria de Argentina. Ejemplo: 2026-12-19T11:00:00-03:00`, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End_Time', `Fin del turno a verificar (inicio + duración del servicio), en formato ISO con zona horaria de Argentina. Ejemplo: 2026-12-19T12:00:00-03:00`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        -272,
+        -688
+      ],
+      "id": "5630a5e8-a66f-4e5b-aedc-1779c84f3655",
+      "name": "Consultar_Agenda",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "9gGRRRPbb53OYTDb",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Crea el turno en el calendario de la barbería. Usar SOLO si Consultar_Agenda acaba de confirmar que el horario está libre Y el cliente confirmó el turno de forma explícita.",
+        "calendar": {
+          "__rl": true,
+          "value": "zamudioalej@gmail.com",
+          "mode": "list",
+          "cachedResultName": "zamudioalej@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', `Inicio del turno en formato ISO con zona horaria de Argentina. Ejemplo: 2026-12-19T11:00:00-03:00`, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', `Fin del turno (inicio + duración del servicio) en formato ISO con zona horaria de Argentina. Ejemplo: 2026-12-19T12:00:00-03:00`, 'string') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        -144,
+        -688
+      ],
+      "id": "630a787e-37ba-4b8d-af6d-e3c8cc2079ef",
+      "name": "Crear_Turno",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "9gGRRRPbb53OYTDb",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Devuelve la lista de feriados y días no laborables de Argentina del año indicado. Cada elemento trae \"fecha\" (AAAA-MM-DD), \"tipo\" y \"nombre\". Tipos: \"inamovible\" y \"trasladable\" son feriados nacionales (la barbería cierra); \"puente\" es un día no laborable (la barbería abre normal). Usala antes de consultar la agenda, con el año de la fecha del turno.",
+        "url": "=https://api.argentinadatos.com/v1/feriados/{{ $fromAI('anio', 'Año de la fecha del turno, por ejemplo 2026', 'number') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -32,
+        -608
+      ],
+      "id": "825947f0-5ae0-4113-9264-0d369682c926",
+      "name": "Es_Feriado"
+    },
+    {
+      "parameters": {
+        "sendTo": "zamudioalej@gmail.com",
+        "subject": "Nuevo turno agendado – EL ZAMU BARBER",
+        "emailType": "text",
+        "message": "=Se agendó un nuevo turno por Telegram:\n\n{{ $('Agente Barberia').item.json.output }}\n\nCliente en Telegram: {{ $('Mensaje de Telegram').item.json.message.from.first_name }} {{ $('Mensaje de Telegram').item.json.message.from.last_name }}\nChat ID: {{ $('Mensaje de Telegram').item.json.message.chat.id }}\n\nEl evento ya está en Google Calendar.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        -1136
+      ],
+      "id": "6778009e-bf36-4c2e-a621-ea2b295a54ad",
+      "name": "Aviso al barbero",
+      "webhookId": "ccd76902-5fe0-4400-bad5-5d59815f7f63",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "A0Kh94ZWDisrZdH0",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1202f01d-8271-45cf-a152-b3ee195a317c",
+              "leftValue": "={{ $('Agente Barberia').item.json.intermediateSteps.some(s => s.action.tool === 'Crear_Turno') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        -1136
+      ],
+      "id": "b0fc8da3-76a9-4d74-8003-3cdc7ca19561",
+      "name": "¿Se creó un turno?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Mensaje de Telegram').item.json.message.chat.id }}",
+        "text": "Perdón, tuvimos un problema técnico y no pudimos procesar tu mensaje. Te vamos a contactar a la brevedad. Si es urgente, llamanos o escribinos por WhatsApp al 11 8888 8888.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        -928
+      ],
+      "id": "ddeb3dba-8c4f-4c37-bfd5-f532d5aeca93",
+      "name": "Disculpa al cliente",
+      "webhookId": "a4eef249-11b6-4dd6-a1e0-abb7af8f84fb",
+      "credentials": {
+        "telegramApi": {
+          "id": "vxwvyO1BAylYcE1y",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "zamudioalej@gmail.com",
+        "subject": "⚠️ Un cliente no recibió respuesta – EL ZAMU BARBER",
+        "emailType": "text",
+        "message": "=El agente tuvo un problema técnico y el cliente no recibió respuesta. Ya se le envió un mensaje de disculpa por Telegram.\n\nCliente: {{ $('Mensaje de Telegram').item.json.message.from.first_name }} {{ $('Mensaje de Telegram').item.json.message.from.last_name ?? '' }}\nUsuario de Telegram: {{ $('Mensaje de Telegram').item.json.message.from.username ? 'https://t.me/' + $('Mensaje de Telegram').item.json.message.from.username : 'sin usuario (contactar por el bot con el Chat ID)' }}\nChat ID: {{ $('Mensaje de Telegram').item.json.message.chat.id }}\nMensaje del cliente: {{ $('Mensaje de Telegram').item.json.message.text }}\nFecha y hora: {{ $now.setZone('America/Argentina/Buenos_Aires').toFormat('dd/MM/yyyy HH:mm') }}\nError técnico: {{ $json.error?.message ?? $json.error ?? 'sin detalle' }}\n\nEl caso quedó registrado en la planilla \"Registro de fallas\" como pendiente.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        -768
+      ],
+      "id": "d5d55ecb-b90f-47cf-b95f-4b03b8078ae3",
+      "name": "Aviso de falla al barbero",
+      "webhookId": "f2df7d5e-9b98-4d7b-9a4a-dbedf5d26f29",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "A0Kh94ZWDisrZdH0",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1WCDbPUHEd4kITDsJoPFh3Sphr6EyvmuNW6RIacDOHuw",
+          "mode": "list",
+          "cachedResultName": "Registro de fallas – EL ZAMU BARBER",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WCDbPUHEd4kITDsJoPFh3Sphr6EyvmuNW6RIacDOHuw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WCDbPUHEd4kITDsJoPFh3Sphr6EyvmuNW6RIacDOHuw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now.setZone('America/Argentina/Buenos_Aires').toFormat('dd/MM/yyyy HH:mm') }}",
+            "Cliente": "={{ $('Mensaje de Telegram').item.json.message.from.first_name }} {{ $('Mensaje de Telegram').item.json.message.from.last_name ?? '' }}",
+            "Chat ID": "={{ $('Mensaje de Telegram').item.json.message.chat.id }}",
+            "Mensaje": "={{ $('Mensaje de Telegram').item.json.message.text }}",
+            "Usuario": "={{ $('Mensaje de Telegram').item.json.message.from.username ? 'https://t.me/' + $('Mensaje de Telegram').item.json.message.from.username : 'sin usuario' }}",
+            "Error": "=\t{{ $json.error?.message ?? $json.error ?? 'sin detalle' }}",
+            "Estado": "Pendiente"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cliente",
+              "displayName": "Cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Usuario",
+              "displayName": "Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Chat ID",
+              "displayName": "Chat ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mensaje",
+              "displayName": "Mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error",
+              "displayName": "Error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        -592
+      ],
+      "id": "c831a5a9-9bb5-483a-b281-90b3aa08002b",
+      "name": "Registrar falla",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "cXBYGbhFKKmaLnJy",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 1. Carga de conocimiento (RAG)\nSe ejecuta a mano solo cuando cambia la info del negocio.\nDrive → divide el documento en fragmentos (500/50) → embeddings Gemini → guarda en Supabase (pgvector).\nAntes de recargar: vaciar la tabla (delete from documents) para no duplicar.",
+        "height": 704,
+        "width": 1184
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1376,
+        -160
+      ],
+      "id": "d4d851a6-9005-4347-a581-5d618634b623",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Agente de turnos (Claude Haiku 5.5)\nEntrada: mensaje de Telegram (webhook). La fecha y hora de Argentina se agrega al mensaje.\nEl agente decide qué herramienta usar:\n- Info_Barberia: RAG en Supabase (precios, horarios, medios de pago)\n- Es_Feriado: API de feriados (HTTP). Cierra en inamovibles y trasladables; abre en días puente\n- Consultar_Agenda / Crear_Turno: Google Calendar\nNunca crea un turno sin consultar la agenda ni sin confirmación explícita del cliente.",
+        "height": 576,
+        "width": 1520,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1440,
+        -944
+      ],
+      "id": "102226d2-3f7d-4fb6-8b57-5b3a439e9788",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Respuesta y aviso de turno\nResponde al cliente por Telegram.\nEl IF revisa si el agente usó realmente Crear_Turno (intermediateSteps): solo en ese caso se envía el mail al barbero.",
+        "height": 288,
+        "width": 848,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        64,
+        -1264
+      ],
+      "id": "e569d635-641e-4474-a76a-e0a70e18972e",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n## 4. Manejo de errores\nSi el agente falla (Anthropic, Supabase, Calendar o la API de feriados), sale por Error y en paralelo:\n- Disculpa al cliente por Telegram con el WhatsApp del local\n- Mail al barbero con los datos para contactarlo y el error\n- Fila en Google Sheets con estado \"pendiente\" hasta que el barbero lo contacta\nAsí ningún cliente queda sin respuesta ni se pierde.",
+        "height": 720,
+        "width": 608,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -944
+      ],
+      "id": "f44a6a10-b740-4f3c-b4b3-7113aec6fd42",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Iniciar carga de info": {
+      "main": [
+        [
+          {
+            "node": "Descargar info de Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar info de Drive": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Guardar en Supabase",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer documento": {
+      "ai_document": [
+        [
+          {
+            "node": "Guardar en Supabase",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dividir en fragmentos": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Leer documento",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensaje de Telegram": {
+      "main": [
+        [
+          {
+            "node": "Agente Barberia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Haiku": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Barberia",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente Barberia",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Barberia": {
+      "main": [
+        [
+          {
+            "node": "Responder al cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Disculpa al cliente",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aviso de falla al barbero",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Registrar falla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Info_Barberia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente Barberia",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini (búsqueda)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Info_Barberia",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar_Agenda": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente Barberia",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear_Turno": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente Barberia",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es_Feriado": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente Barberia",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder al cliente": {
+      "main": [
+        [
+          {
+            "node": "¿Se creó un turno?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Se creó un turno?": {
+      "main": [
+        [
+          {
+            "node": "Aviso al barbero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Disculpa al cliente": {
+      "main": [
+        []
+      ]
+    },
+    "Aviso de falla al barbero": {
+      "main": [
+        []
+      ]
+    },
+    "Registrar falla": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d5d833a9-396a-4655-8b8e-2cf0d5c3432f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6dd38f32e1fa096fbbe6bc5f377fc8a71b0c04d768e8be3b7bb5eddacfa4b072"
+  },
+  "nodeGroups": [],
+  "id": "teUFlxlMt4bcGIQ0",
+  "tags": []
+}
