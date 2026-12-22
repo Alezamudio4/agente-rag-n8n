@@ -118,7 +118,7 @@ El agente toma una **decisión real**: si reserva o no, y con qué datos. Esa de
 
 ## 5. RAG: vector store y estrategia de embeddings
 
-- **Documento fuente:** `info_el_zamu_barber.txt` en Google Drive (servicios, precios, duración, horarios, feriados, dirección, medios de pago, políticas, preguntas frecuentes).
+- **Documento fuente:** [`info_el_zamu_barber.txt`](info_el_zamu_barber.txt), guardado en Google Drive (servicios, precios, duración, horarios, feriados, dirección, medios de pago, políticas, preguntas frecuentes). Hay una copia en este repositorio para ver exactamente qué información conoce el agente.
 - **Fragmentación:** Recursive Character Text Splitter, de 500 caracteres con 50 de solapamiento, que da 5 fragmentos. Cada fragmento cubre un tema completo (por ejemplo, todos los precios juntos) y el solapamiento evita cortar una idea a la mitad.
 - **Embeddings:** Google Gemini `models/gemini-embedding-001` (vectores de 3072 dimensiones). Es gratuito para este volumen y Anthropic no ofrece embeddings propios. Se usa **el mismo modelo** en la carga y en la búsqueda; si no, los vectores no serían comparables.
 - **Vector store:** Supabase con pgvector, en la tabla `documents` con la función `match_documents` y similitud coseno. Se eligió frente al Simple Vector Store de n8n porque es **persistente**: los datos no se pierden al reiniciar n8n.
@@ -241,5 +241,6 @@ FORMATO:
 ```
 ├── workflow-agente-rag.json   ← workflow exportado de n8n (sin credenciales)
 ├── README.md                  ← este documento
+├── info_el_zamu_barber.txt    ← documento fuente del RAG (información del negocio)
 └── 01_… a 15_….png            ← capturas: arquitectura, canvas y ejecuciones de prueba
 ```
